@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SimuMEI – Simulador Financeiro para Microempreendedores</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green:   #1a7a4a;
+    --green-l: #e8f5ee;
+    --green-m: #2fa866;
+    --amber:   #b45309;
+    --amber-l: #fef3c7;
+    --red:     #c0392b;
+    --red-l:   #fdecea;
+    --ink:     #1a1a1a;
+    --ink-2:   #444;
+    --ink-3:   #888;
+    --bg:      #f7f5f0;
+    --white:   #ffffff;
+    --border:  #e0ddd6;
+    --radius:  12px;
+    --shadow:  0 2px 16px rgba(0,0,0,0.07);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--green);
+    color: #fff;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  }
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: #a3e6be; font-style: italic; }
+  .header-sub { font-size: 0.75rem; opacity: 0.75; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  .hero {
+    text-align: center;
+    padding: 2.5rem 1rem 2rem;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 0.75rem;
+  }
+  .hero p { color: var(--ink-2); font-size: 1rem; max-width: 520px; margin: 0 auto; line-height: 1.6; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+  }
+  .card-header {
+    background: var(--green);
+    color: #fff;
+    padding: 0.9rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.3px;
+  }
+  .card-header .icon { font-size: 1rem; }
+  .card-body { padding: 1.25rem; }
+
+  /* ── ATIVIDADE SELECT ── */
+  .atividade-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+  }
+  .ativ-btn {
+    border: 2px solid var(--border);
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 0.9rem 0.75rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.18s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .ativ-btn:hover { border-color: var(--green-m); background: var(--green-l); }
+  .ativ-btn.active { border-color: var(--green); background: var(--green-l); }
+  .ativ-btn .ativ-icon { font-size: 1.6rem; display: block; margin-bottom: 0.4rem; }
+  .ativ-btn .ativ-name { font-weight: 600; font-size: 0.85rem; color: var(--ink); }
+  .ativ-btn .ativ-tax { font-size: 0.75rem; color: var(--ink-3); margin-top: 2px; }
+  .ativ-btn.active .ativ-name { color: var(--green); }
+
+  /* ── ITEM ROWS ── */
+  .item-list { display: flex; flex-direction: column; gap: 0.6rem; }
+  .item-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .item-row input[type="text"],
+  .item-row input[type="number"] {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 0.55rem 0.75rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--ink);
+    transition: border-color 0.15s;
+    outline: none;
+    width: 100%;
+  }
+  .item-row input:focus { border-color: var(--green-m); background: var(--white); }
+  .value-wrap { display: flex; align-items: center; gap: 0; }
+  .value-wrap .prefix {
+    background: var(--border);
+    border: 1.5px solid var(--border);
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+    padding: 0.55rem 0.6rem;
+    font-size: 0.82rem;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  .value-wrap input[type="number"] {
+    border-radius: 0 8px 8px 0;
+    width: 120px;
+  }
+  .btn-remove {
+    background: none;
+    border: none;
+    color: var(--ink-3);
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 0.3rem 0.4rem;
+    border-radius: 6px;
+    transition: color 0.15s, background 0.15s;
+    line-height: 1;
+  }
+  .btn-remove:hover { color: var(--red); background: var(--red-l); }
+
+  .btn-add {
+    margin-top: 0.75rem;
+    background: none;
+    border: 1.5px dashed var(--green-m);
+    color: var(--green);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 0.55rem 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    width: 100%;
+  }
+  .btn-add:hover { background: var(--green-l); }
+
+  /* ── RESULTADO ── */
+  .resultado-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .metric {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+  }
+  .metric-label { font-size: 0.75rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.3rem; }
+  .metric-value { font-family: 'DM Serif Display', serif; font-size: 1.7rem; color: var(--ink); }
+  .metric-value.ok  { color: var(--green); }
+  .metric-value.bad { color: var(--red); }
+  .metric-value.warn { color: var(--amber); }
+
+  /* ── BARRAS ── */
+  .bars { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .bar-item {}
+  .bar-info { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; }
+  .bar-info .bar-name { color: var(--ink-2); font-weight: 500; }
+  .bar-info .bar-pct  { color: var(--ink-3); }
+  .bar-track { height: 10px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .bar-fill  { height: 100%; border-radius: 99px; transition: width 0.4s cubic-bezier(.4,0,.2,1); }
+
+  /* ── STATUS ── */
+  .status-box {
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .status-ok   { background: var(--green-l); color: var(--green); border: 1px solid #a3e6be; }
+  .status-warn { background: var(--amber-l); color: var(--amber); border: 1px solid #fcd34d; }
+  .status-bad  { background: var(--red-l);   color: var(--red);   border: 1px solid #f5c6c2; }
+  .status-icon { font-size: 1.3rem; flex-shrink: 0; }
+
+  /* ── DICAS ── */
+  .dicas { display: flex; flex-direction: column; gap: 0.6rem; }
+  .dica {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 0.75rem;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .dica-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    font-size: 0.78rem;
+    color: var(--ink-3);
+    border-top: 1px solid var(--border);
+  }
+  footer strong { color: var(--green); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .atividade-grid { grid-template-columns: 1fr; }
+    .resultado-grid { grid-template-columns: 1fr; }
+    .item-row { grid-template-columns: 1fr auto; }
+    .item-row input[type="text"] { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Simu<span>MEI</span></div>
+    <div class="header-sub">Simulador Financeiro para Microempreendedores</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="hero">
+    <h1>Cuide das finanças do<br><em>seu negócio</em> com simplicidade</h1>
+    <p>Registre receitas e despesas, calcule seu imposto DAS e veja em tempo real a saúde financeira do seu MEI.</p>
+  </div>
+
+  <!-- Tipo de atividade -->
+  <div class="card">
+    <div class="card-header"><span class="icon">🏢</span> Tipo de atividade</div>
+    <div class="card-body">
+      <div class="atividade-grid">
+        <button class="ativ-btn active" data-tipo="comercio" onclick="selecionarAtiv(this)">
+          <span class="ativ-icon">🛒</span>
+          <span class="ativ-name">Comércio</span>
+          <span class="ativ-tax">DAS: 1,0% da receita</span>
+        </button>
+        <button class="ativ-btn" data-tipo="industria" onclick="selecionarAtiv(this)">
+          <span class="ativ-icon">🏭</span>
+          <span class="ativ-name">Indústria</span>
+          <span class="ativ-tax">DAS: 1,5% da receita</span>
+        </button>
+        <button class="ativ-btn" data-tipo="servico" onclick="selecionarAtiv(this)">
+          <span class="ativ-icon">💼</span>
+          <span class="ativ-name">Serviços</span>
+          <span class="ativ-tax">DAS: 5,0% da receita</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receitas -->
+  <div class="card">
+    <div class="card-header"><span class="icon">💰</span> Receitas do mês</div>
+    <div class="card-body">
+      <div class="item-list" id="lista-receitas"></div>
+      <button class="btn-add" onclick="addItem('receitas')">+ Adicionar receita</button>
+    </div>
+  </div>
+
+  <!-- Despesas -->
+  <div class="card">
+    <div class="card-header"><span class="icon">📋</span> Despesas do mês</div>
+    <div class="card-body">
+      <div class="item-list" id="lista-despesas"></div>
+      <button class="btn-add" onclick="addItem('despesas')">+ Adicionar despesa</button>
+    </div>
+  </div>
+
+  <!-- Resultado -->
+  <div class="card">
+    <div class="card-header"><span class="icon">📊</span> Resultado do mês</div>
+    <div class="card-body">
+      <div class="resultado-grid">
+        <div class="metric">
+          <div class="metric-label">Receita total</div>
+          <div class="metric-value" id="out-receita">R$ 0,00</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Despesas totais</div>
+          <div class="metric-value" id="out-despesa">R$ 0,00</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Imposto DAS</div>
+          <div class="metric-value warn" id="out-das">R$ 0,00</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Lucro líquido</div>
+          <div class="metric-value ok" id="out-lucro">R$ 0,00</div>
+        </div>
+      </div>
+
+      <div class="bars" id="barras"></div>
+      <div class="status-box status-ok" id="status-box">
+        <span class="status-icon">✅</span>
+        <span id="status-texto">Preencha suas receitas e despesas para ver o diagnóstico.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dicas -->
+  <div class="card">
+    <div class="card-header"><span class="icon">💡</span> Dicas para o MEI</div>
+    <div class="card-body">
+      <div class="dicas">
+        <div class="dica"><span class="dica-icon">📅</span><span>Pague o <strong>DAS mensalmente</strong> até o dia 20 de cada mês. Atrasos geram multa e juros.</span></div>
+        <div class="dica"><span class="dica-icon">📁</span><span>Guarde <strong>todas as notas fiscais</strong> de compras e vendas por pelo menos 5 anos.</span></div>
+        <div class="dica"><span class="dica-icon">💳</span><span>Mantenha <strong>conta bancária separada</strong> para o negócio e para uso pessoal.</span></div>
+        <div class="dica"><span class="dica-icon">📈</span><span>O MEI pode faturar até <strong>R$ 81.000 por ano</strong>. Acima disso, é necessário mudar de categoria.</span></div>
+        <div class="dica"><span class="dica-icon">🧾</span><span>Entregue a <strong>DASN-SIMEI</strong> (declaração anual) até 31 de maio de cada ano, mesmo sem movimento.</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <strong>SimuMEI</strong> · Atividade de Extensão 2026.1 · Ciências da Computação · ODS 8 — Trabalho Decente e Crescimento Econômico
+</footer>
+
+<script>
+  // ── State ──
+  const state = {
+    atividade: 'comercio',
+    taxas: { comercio: 0.01, industria: 0.015, servico: 0.05 },
+    receitas: [{ desc: 'Vendas', valor: 3000 }],
+    despesas: [{ desc: 'Aluguel', valor: 500 }, { desc: 'Fornecedores', valor: 800 }],
+  };
+
+  // ── Helpers ──
+  function fmt(v) {
+    return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function selecionarAtiv(btn) {
+    document.querySelectorAll('.ativ-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.atividade = btn.dataset.tipo;
+    calcular();
+  }
+
+  // ── Render lists ──
+  function renderLista(tipo) {
+    const lista = document.getElementById('lista-' + tipo);
+    lista.innerHTML = '';
+    state[tipo].forEach((item, i) => {
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML = `
+        <input type="text" placeholder="Descrição" value="${item.desc}"
+          oninput="state.${tipo}[${i}].desc=this.value">
+        <div class="value-wrap">
+          <span class="prefix">R$</span>
+          <input type="number" min="0" step="0.01" value="${item.valor}"
+            oninput="state.${tipo}[${i}].valor=parseFloat(this.value)||0;calcular()">
+        </div>
+        <button class="btn-remove" onclick="removeItem('${tipo}',${i})" title="Remover">×</button>
+      `;
+      lista.appendChild(row);
+    });
+  }
+
+  function addItem(tipo) {
+    state[tipo].push({ desc: '', valor: 0 });
+    renderLista(tipo);
+    const inputs = document.querySelectorAll('#lista-' + tipo + ' input[type="text"]');
+    inputs[inputs.length - 1].focus();
+  }
+
+  function removeItem(tipo, i) {
+    state[tipo].splice(i, 1);
+    renderLista(tipo);
+    calcular();
+  }
+
+  // ── Calcular ──
+  function calcular() {
+    const receita  = state.receitas.reduce((s, x) => s + (x.valor || 0), 0);
+    const despesa  = state.despesas.reduce((s, x) => s + (x.valor || 0), 0);
+    const taxa     = state.taxas[state.atividade];
+    const das      = receita * taxa;
+    const lucro    = receita - despesa - das;
+
+    // Métricas
+    document.getElementById('out-receita').textContent = fmt(receita);
+    document.getElementById('out-despesa').textContent = fmt(despesa);
+    document.getElementById('out-das').textContent     = fmt(das);
+
+    const elLucro = document.getElementById('out-lucro');
+    elLucro.textContent = fmt(lucro);
+    elLucro.className = 'metric-value ' + (lucro >= 0 ? 'ok' : 'bad');
+
+    // Barras
+    const barras = document.getElementById('barras');
+    barras.innerHTML = '';
+    if (receita > 0) {
+      const itens = [
+        { nome: 'Despesas',    valor: despesa,          cor: '#e74c3c' },
+        { nome: 'Imposto DAS', valor: das,              cor: '#f39c12' },
+        { nome: 'Lucro',       valor: Math.max(lucro,0), cor: '#1a7a4a' },
+      ];
+      itens.forEach(it => {
+        const pct = Math.min(Math.round(it.valor / receita * 100), 100);
+        barras.innerHTML += `
+          <div class="bar-item">
+            <div class="bar-info">
+              <span class="bar-name">${it.nome}</span>
+              <span class="bar-pct">${fmt(it.valor)} · ${pct}%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct}%;background:${it.cor}"></div>
+            </div>
+          </div>`;
+      });
+    }
+
+    // Status
+    const box  = document.getElementById('status-box');
+    const txt  = document.getElementById('status-texto');
+    const ratio = receita > 0 ? (despesa + das) / receita : 0;
+
+    if (receita === 0) {
+      box.className = 'status-box status-ok';
+      box.querySelector('.status-icon').textContent = '📝';
+      txt.textContent = 'Preencha suas receitas e despesas para ver o diagnóstico.';
+    } else if (lucro < 0) {
+      box.className = 'status-box status-bad';
+      box.querySelector('.status-icon').textContent = '⚠️';
+      txt.textContent = 'Atenção: suas despesas superam a receita. Revise seus custos ou busque aumentar as vendas.';
+    } else if (ratio > 0.8) {
+      box.className = 'status-box status-warn';
+      box.querySelector('.status-icon').textContent = '🟡';
+      txt.textContent = 'Margem apertada: mais de 80% da receita está comprometida com despesas e impostos.';
+    } else {
+      box.className = 'status-box status-ok';
+      box.querySelector('.status-icon').textContent = '✅';
+      txt.textContent = `Negócio saudável! Sua margem de lucro é de ${Math.round(lucro/receita*100)}%. Continue monitorando mensalmente.`;
+    }
+  }
+
+  // ── Init ──
+  renderLista('receitas');
+  renderLista('despesas');
+  calcular();
+</script>
+</body>
+</html>
